@@ -20,6 +20,9 @@ const MAX_VERSUCHE = 5;
 const SPERRE_SEKUNDEN = 15 * 60;
 const MAX_UPLOAD = 8 * 1024 * 1024;
 const MAX_TIEFE = 3;
+// Vertrauliche Daten liegen in PHP-Dateien mit dieser ersten Zeile: direkt aufgerufen kommt nichts heraus,
+// auch wenn der Server die .htaccess übergeht.
+const SCHUTZ = "<?php exit; ?>\n";
 
 $ROOT = dirname(__DIR__);
 $FELDER_DATEI = $ROOT . '/felder.json';
@@ -27,9 +30,9 @@ $INHALT_DATEI = $ROOT . '/inhalt.json';
 $BILDER = $ROOT . '/bilder';
 $DATEN = __DIR__ . '/daten';
 $PW_DATEI = $DATEN . '/pw.php';
-$VERSUCHE_DATEI = $DATEN . '/versuche.json';
+$VERSUCHE_DATEI = $DATEN . '/versuche.php';
 $BACKUP_DATEI = $DATEN . '/inhalt.backup.json';
-$ANFRAGEN_DATEI = $DATEN . '/anfragen.json';
+$ANFRAGEN_DATEI = $DATEN . '/anfragen.php';
 
 /* ---------- Grundeinstellungen ---------- */
 
@@ -69,7 +72,8 @@ function json_antwort(array $daten, int $status = 200): never {
 
 function lese_json(string $datei): array {
   if (!is_file($datei)) return [];
-  $d = json_decode((string) file_get_contents($datei), true);
+  $roh = (string) file_get_contents($datei);
+  $d = json_decode(str_starts_with($roh, SCHUTZ) ? substr($roh, strlen(SCHUTZ)) : $roh, true);
   return is_array($d) ? $d : [];
 }
 
@@ -89,13 +93,14 @@ function aktuelle_anfragen(string $datei, ?string $ohneId = null): array {
   $h = is_file($datei) ? @fopen($datei, 'c+') : false;
   if (!$h) return [];
   flock($h, LOCK_EX);
-  $alt = json_decode((string) stream_get_contents($h), true);
+  $roh = (string) stream_get_contents($h);
+  $alt = json_decode(str_starts_with($roh, SCHUTZ) ? substr($roh, strlen(SCHUTZ)) : $roh, true);
   $alt = is_array($alt) ? $alt : [];
   $neu = array_values(array_filter($alt, fn($a) => is_array($a) && ($a['zeit'] ?? 0) > time() - 90 * 86400 && ($a['id'] ?? '') !== $ohneId));
   if (count($neu) !== count($alt)) {
     ftruncate($h, 0);
     rewind($h);
-    fwrite($h, json_encode($neu, JSON_UNESCAPED_UNICODE));
+    fwrite($h, SCHUTZ . json_encode($neu, JSON_UNESCAPED_UNICODE));
     fflush($h);
   }
   flock($h, LOCK_UN);
@@ -126,13 +131,13 @@ function fehlversuch(string $datei): void {
   $e['zeit'] = time();
   if ($e['n'] >= MAX_VERSUCHE) $e['bis'] = time() + SPERRE_SEKUNDEN;
   $v[ip()] = $e;
-  schreibe_atomar($datei, json_encode($v));
+  schreibe_atomar($datei, SCHUTZ . json_encode($v));
 }
 
 function erfolg_versuch(string $datei): void {
   $v = lese_json($datei);
   unset($v[ip()]);
-  schreibe_atomar($datei, json_encode($v));
+  schreibe_atomar($datei, SCHUTZ . json_encode($v));
 }
 
 function passwort_hash_lesen(string $datei): ?string {

@@ -39,18 +39,23 @@ function euro(float $b): string {
   return number_format($b, 2, ',', '.') . ' €';
 }
 
+// Vertrauliche Daten liegen in PHP-Dateien mit dieser ersten Zeile: Ruft jemand sie direkt auf, kommt nichts heraus.
+// Das schützt auch dann, wenn der Server (z. B. nginx vor Apache) die .htaccess übergeht.
+const SCHUTZ = "<?php exit; ?>\n";
+
 // Datei unter Sperre lesen, ändern und zurückschreiben
 function aendere_json(string $datei, callable $aendern): bool {
   $h = @fopen($datei, 'c+');
   if (!$h) return false;
   flock($h, LOCK_EX);
-  $alt = json_decode((string) stream_get_contents($h), true);
+  $roh = (string) stream_get_contents($h);
+  $alt = json_decode(str_starts_with($roh, SCHUTZ) ? substr($roh, strlen(SCHUTZ)) : $roh, true);
   $neu = json_encode($aendern(is_array($alt) ? $alt : []), JSON_UNESCAPED_UNICODE);
   $ok = $neu !== false;
   if ($ok) {
     ftruncate($h, 0);
     rewind($h);
-    $ok = fwrite($h, $neu) !== false;
+    $ok = fwrite($h, SCHUTZ . $neu) !== false;
   }
   fflush($h);
   flock($h, LOCK_UN);
@@ -108,7 +113,7 @@ if (!is_dir($DATEN)) @mkdir($DATEN, 0750, true);
 if (!file_exists($DATEN . '/.htaccess')) @file_put_contents($DATEN . '/.htaccess', "Require all denied\nDeny from all\n");
 $wer = hash('sha256', date('Y-m-d') . ($_SERVER['REMOTE_ADDR'] ?? '') . __DIR__);
 $zuViele = false;
-aendere_json($DATEN . '/anfragen-bremse.json', function (array $z) use ($wer, &$zuViele) {
+aendere_json($DATEN . '/anfragen-bremse.php', function (array $z) use ($wer, &$zuViele) {
   $z = array_values(array_filter($z, fn($e) => is_array($e) && ($e[1] ?? 0) > time() - 86400));
   $meine = count(array_filter($z, fn($e) => $e[0] === $wer && $e[1] > time() - 3600));
   $zuViele = $meine >= HOECHSTENS_JE_STUNDE || count($z) >= HOECHSTENS_JE_TAG;
@@ -174,7 +179,7 @@ $kopf = implode("\r\n", [
 ]);
 $verschickt = @mail($empfaenger, '=?UTF-8?B?' . base64_encode($betreff) . '?=', chunk_split(base64_encode(implode("\n", $zeilen))), $kopf, '-f ' . ABSENDER);
 
-aendere_json($DATEN . '/anfragen.json', function (array $liste) use ($wohnungen, $namen, $anreise, $abreise, $anzahl, $erwachsene, $kinder, $extras, $preise, $name, $email, $telefon, $nachricht, $verschickt) {
+aendere_json($DATEN . '/anfragen.php', function (array $liste) use ($wohnungen, $namen, $anreise, $abreise, $anzahl, $erwachsene, $kinder, $extras, $preise, $name, $email, $telefon, $nachricht, $verschickt) {
   $liste = array_values(array_filter($liste, fn($a) => is_array($a) && ($a['zeit'] ?? 0) > time() - AUFBEWAHREN_TAGE * 86400));
   array_unshift($liste, [
     'id' => bin2hex(random_bytes(8)), 'zeit' => time(), 'verschickt' => $verschickt,
