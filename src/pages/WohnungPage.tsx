@@ -4,7 +4,7 @@ import Kalender from '../components/Kalender';
 import { Telefon } from '../components/Icons';
 import Bewertung from '../components/Bewertung';
 import Preisliste from '../components/Preisliste';
-import { wohnungById, wohnungen, euro, ENDREINIGUNG, MINDESTAUFENTHALT, KONTAKT, DIREKT_VORTEIL, DIREKT_HINWEIS } from '../data/wohnungen';
+import { wohnungById, wohnungen, euro, ENDREINIGUNG, MINDESTAUFENTHALT, KONTAKT, DIREKT_VORTEIL, DIREKT_HINWEIS, WILLKOMMEN } from '../data/wohnungen';
 import { fotosFuer } from '../data/fotos';
 import { useBelegung, statusFuer } from '../data/belegung';
 
@@ -42,7 +42,7 @@ export default function WohnungPage({ id: festeId }: { id?: string }) {
 
       <Galerie fotos={fotos} name={w.name} />
 
-      <div className="mt-12 grid gap-12 lg:grid-cols-[1fr_320px]">
+      <div className="mt-12 grid gap-12 lg:grid-cols-[1fr_360px]">
         <div className="min-w-0">
           <dl className="grid grid-cols-2 sm:grid-cols-3 gap-x-8 gap-y-4 border-y border-linie py-5">
             {fakten.map(([k, v]) => (
@@ -100,7 +100,7 @@ export default function WohnungPage({ id: festeId }: { id?: string }) {
             <div className="klein text-schilf mt-2">zzgl. {euro(ENDREINIGUNG)} Endreinigung</div>
             <p className="klein mt-4 font-semibold text-wasser">{DIREKT_VORTEIL}</p>
             <p className="klein mt-1 text-schilf">{DIREKT_HINWEIS}</p>
-            {w.angebot && <p className="klein mt-4 bg-sonne/25 px-3 py-2 rounded-sm">{w.angebot}</p>}
+            {WILLKOMMEN && <p className="klein mt-4 bg-sonne/25 px-3 py-2 rounded-sm">{WILLKOMMEN}</p>}
             <Link to={`/kontakt?wohnung=${w.id}`} className="knopf w-full mt-6">Diese Wohnung anfragen</Link>
             <a href={KONTAKT.telefonLink} className="knopf knopf-hell w-full mt-3">
               <Telefon className="w-4 h-4" /> {KONTAKT.telefon}

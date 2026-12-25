@@ -56,17 +56,28 @@
               "schritt": 0.01
             },
             {
-              "id": "angebot",
-              "typ": "text",
-              "label": "Angebot (leer lassen, wenn keins)",
-              "max": 160
+              "id": "booking_werktags",
+              "typ": "zahl",
+              "label": "Zum Vergleich: Ihr Preis auf Booking.com, Sonntag bis Donnerstag (€, 0 = kein Vergleich)",
+              "min": 0,
+              "max": 1000,
+              "schritt": 0.01
             },
             {
-              "id": "gratis_nacht_ab",
+              "id": "booking_wochenende",
               "typ": "zahl",
-              "label": "Eine Nacht gratis ab so vielen Nächten (0 = aus)",
+              "label": "Zum Vergleich: Ihr Preis auf Booking.com, Freitag und Samstag (€, 0 = kein Vergleich)",
               "min": 0,
-              "max": 60
+              "max": 1000,
+              "schritt": 0.01
+            },
+            {
+              "id": "booking_weihnachten",
+              "typ": "zahl",
+              "label": "Zum Vergleich: Ihr Preis auf Booking.com, Weihnachten (€, 0 = kein Vergleich)",
+              "min": 0,
+              "max": 1000,
+              "schritt": 0.01
             },
             {
               "id": "personen",
@@ -360,6 +371,12 @@
                 }
               ],
               "max": 25
+            },
+            {
+              "id": "bild",
+              "typ": "fotos",
+              "label": "Bild unter der Karte",
+              "max": 1
             }
           ]
         }
@@ -412,6 +429,12 @@
               "id": "direkt_vorteil",
               "typ": "text",
               "label": "Hinweis Direktbuchung",
+              "max": 160
+            },
+            {
+              "id": "willkommen",
+              "typ": "text",
+              "label": "Willkommensgeschenk (leer lassen, wenn keins)",
               "max": 160
             }
           ]

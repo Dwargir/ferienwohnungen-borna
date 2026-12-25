@@ -128,7 +128,7 @@ function grundinhalt(seite) {
       const orte = (l) => `<ul>${(l ?? []).map((o) => `<li>${esc(o.name)}: ${esc(o.text)} (${esc(o.weg)})</li>`).join('')}</ul>`;
       teil = `<h1>${esc(u.titel || 'Umgebung')}</h1><h2>In Borna</h2>${orte(u.nah)}<h2>Ausflüge mit dem Auto</h2>${orte(u.ausfluege)}`;
     } else if (seite === '/kontakt') {
-      teil = `<h1>Anfrage</h1><p>Wählen Sie Ihren Wunschtermin und senden Sie die Anfrage per E-Mail oder WhatsApp.</p>`;
+      teil = `<h1>Anfrage</h1><p>Wählen Sie Ihren Wunschtermin und schicken Sie die Anfrage direkt ab.</p>`;
     } else {
       teil = `<h1>${esc(SEITEN[seite].titel.split(' – ')[0])}</h1>`;
     }

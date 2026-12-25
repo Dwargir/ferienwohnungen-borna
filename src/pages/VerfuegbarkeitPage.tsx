@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import Kalender from '../components/Kalender';
 import KontaktWege from '../components/KontaktWege';
 import { useBelegung, statusFuer } from '../data/belegung';
-import { wohnungen, euro, ENDREINIGUNG, MINDESTAUFENTHALT, BABYBETT_PRO_AUFENTHALT, KAMINHOLZ_PRO_KORB, PREISSTUFEN, preisstufeName, DIREKT_VORTEIL, DIREKT_HINWEIS } from '../data/wohnungen';
+import { wohnungen, euro, ENDREINIGUNG, MINDESTAUFENTHALT, BABYBETT_PRO_AUFENTHALT, KAMINHOLZ_PRO_KORB, PREISSTUFEN, preisstufeName, DIREKT_VORTEIL, DIREKT_HINWEIS, WILLKOMMEN } from '../data/wohnungen';
 
 export default function VerfuegbarkeitPage() {
   const zustand = useBelegung();
@@ -53,7 +53,12 @@ export default function VerfuegbarkeitPage() {
               <tr key={p.key} className="border-b border-linie">
                 <th scope="row" className="py-3 pr-6 font-normal">{preisstufeName(p.key)}</th>
                 {wohnungen.map((w) => (
-                  <td key={w.id} className="py-3 pr-6 tabular-nums font-semibold">{euro(w.preise[p.key])}</td>
+                  <td key={w.id} className="py-3 pr-6 tabular-nums">
+                    <span className="font-semibold">{euro(w.preise[p.key])}</span>
+                    {w.bookingPreise[p.key] > w.preise[p.key] && (
+                      <span className="block klein text-see/75">Booking.com: {euro(w.bookingPreise[p.key])}</span>
+                    )}
+                  </td>
                 ))}
               </tr>
             ))}
@@ -66,9 +71,7 @@ export default function VerfuegbarkeitPage() {
           </tbody>
         </table>
       </div>
-      {wohnungen.filter((w) => w.angebot).map((w) => (
-        <p key={w.id} className="klein mt-4 inline-block bg-sonne/25 px-3 py-1.5 rounded-sm">{w.name}: {w.angebot}</p>
-      ))}
+      {WILLKOMMEN && <p className="mt-5 inline-block bg-sonne/25 px-3 py-1.5 rounded-sm">{WILLKOMMEN}</p>}
       <ul className="mt-6 klein text-schilf space-y-1 max-w-3xl">
         <li>Bettwäsche und Handtücher sind im Preis enthalten.</li>
         <li>Mindestaufenthalt {MINDESTAUFENTHALT} Nächte.</li>

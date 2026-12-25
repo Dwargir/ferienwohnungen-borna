@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Brief, Sprechblase } from '../components/Icons';
 import { KONTAKT, wohnungen, euro, DIREKT_VORTEIL, MINDESTAUFENTHALT, KAMINHOLZ_PRO_KORB, BABYBETT_PRO_AUFENTHALT } from '../data/wohnungen';
@@ -7,9 +7,8 @@ import { useBelegung, statusFuer } from '../data/belegung';
 import { berechne, naechte } from '../data/preisrechner';
 
 /*
-  Das Formular verschickt nichts über einen Server.
-  Es setzt die Anfrage als Text zusammen und öffnet damit das E-Mail-Programm
-  oder WhatsApp des Gastes. So kommt jede Anfrage sicher bei Uta Finke an.
+  Die Anfrage geht über /api/anfrage direkt per E-Mail an die Gastgeberin.
+  Wer lieber WhatsApp nutzt, bekommt dort den fertigen Text.
 */
 
 const auswahl = [
@@ -37,23 +36,19 @@ export default function KontaktPage() {
     babybett: false,
     aufbettung: false,
     name: '',
+    email: '',
+    website: '', // unsichtbar, nur gegen Spam
     telefon: '',
     nachricht: '',
   });
   const [fehler, setFehler] = useState('');
-  const [gesendet, setGesendet] = useState<'mail' | 'whatsapp' | null>(null);
-  const [kopiert, setKopiert] = useState(false);
-  const kopieren = async () => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setKopiert(true);
-    } catch {
-      setKopiert(false);
-    }
-  };
+  const [stand, setStand] = useState<'offen' | 'sendet' | 'fertig'>('offen');
+  const [vorschau, setVorschau] = useState(false);
+  const oben = useRef<HTMLDivElement>(null);
 
   const setze = (feld: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const t = e.target as HTMLInputElement;
+    setFehler('');
     setF({ ...f, [feld]: t.type === 'checkbox' ? t.checked : t.value });
   };
 
@@ -80,7 +75,7 @@ export default function KontaktPage() {
     `Wohnung: ${wohnungText}`,
     `Anreise: ${datumDeutsch(f.anreise)}`,
     `Abreise: ${datumDeutsch(f.abreise)}`,
-    `Personen: ${f.erwachsene} Erwachsene${f.kinder !== '0' ? `, ${f.kinder} Kinder` : ''}`,
+    `Personen: ${f.erwachsene} Erwachsene${f.kinder !== '0' ? `, ${f.kinder} ${f.kinder === '1' ? 'Kind' : 'Kinder'}` : ''}`,
     ...preise.map(({ w, r }) => `Preis laut Website (${w.name}): ${euro(r.gesamt)} für ${r.anzahl} Nächte inkl. Endreinigung`),
     extras ? `Zusätzlich: ${extras}` : null,
     f.nachricht.trim() ? `\n${f.nachricht.trim()}` : null,
@@ -88,54 +83,115 @@ export default function KontaktPage() {
     `Viele Grüße`,
     f.name,
     f.telefon.trim() ? `Telefon: ${f.telefon.trim()}` : null,
+    f.email.trim() ? `E-Mail: ${f.email.trim()}` : null,
   ]
     .filter((z) => z !== null)
     .join('\n');
 
-  const pruefen = () => {
-    if (!f.name.trim()) return 'Bitte geben Sie Ihren Namen an.';
+  const pruefen = (weg: 'mail' | 'whatsapp') => {
     if (!f.anreise || !f.abreise) return 'Bitte wählen Sie im Kalender An- und Abreisetag.';
     if (f.abreise <= f.anreise) return 'Der Abreisetag muss nach dem Anreisetag liegen.';
     if (naechte(f.anreise, f.abreise).length < MINDESTAUFENTHALT) return `Eine Buchung ist erst ab ${MINDESTAUFENTHALT} Nächten möglich.`;
     if (freieWohnungen.length === 0) return 'In diesem Zeitraum ist keine passende Wohnung frei. Bitte wählen Sie andere Tage.';
+    if (!f.name.trim()) return 'Bitte geben Sie Ihren Namen an.';
+    if (weg === 'mail' && !/^\S+@\S+\.\S{2,}$/.test(f.email.trim())) return 'Bitte geben Sie eine gültige E-Mail-Adresse an, damit wir Ihnen antworten können.';
     return '';
   };
 
-  const senden = (weg: 'mail' | 'whatsapp') => {
-    const problem = pruefen();
+  const senden = async () => {
+    if (stand === 'sendet') return;
+    const problem = pruefen('mail');
     setFehler(problem);
     if (problem) return;
-    const betreff = `Anfrage ${wohnungText.split(' (')[0]}: ${datumDeutsch(f.anreise)} bis ${datumDeutsch(f.abreise)}`;
-    const url =
-      weg === 'mail'
-        ? `mailto:${KONTAKT.email}?subject=${encodeURIComponent(betreff)}&body=${encodeURIComponent(text)}`
-        : `https://wa.me/${KONTAKT.whatsapp}?text=${encodeURIComponent(text)}`;
-    // Über einen echten Link öffnen – das klappt auf Handys und in eingebetteten Ansichten zuverlässiger
-    const a = document.createElement('a');
-    a.href = url;
-    if (weg === 'whatsapp') {
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
+    setStand('sendet');
+    try {
+      const antwort = await fetch('/api/anfrage', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          wohnung: f.wohnung,
+          frei: freieWohnungen.map((w) => w.id),
+          anreise: f.anreise,
+          abreise: f.abreise,
+          erwachsene: Number(f.erwachsene),
+          kinder: Number(f.kinder),
+          koerbe: kaminholzMoeglich && f.kaminholz ? Number(f.koerbe) : 0,
+          babybett: f.babybett,
+          aufbettung: f.aufbettung,
+          name: f.name,
+          email: f.email.trim(),
+          telefon: f.telefon,
+          nachricht: f.nachricht,
+          website: f.website,
+        }),
+      });
+      const j = await antwort.json().catch(() => null);
+      if (!antwort.ok || !j?.ok) throw new Error(j?.fehler || '');
+      setVorschau(!!j.vorschau);
+      setStand('fertig');
+      requestAnimationFrame(() => oben.current?.scrollIntoView({ block: 'start' }));
+    } catch (e) {
+      setStand('offen');
+      const grund = e instanceof Error && e.message && !/fetch|load|network/i.test(e.message) ? e.message : 'Die Anfrage konnte gerade nicht verschickt werden.';
+      setFehler(`${grund} Sie erreichen uns auch telefonisch oder per WhatsApp unter ${KONTAKT.telefon}.`);
     }
+  };
+
+  const perWhatsApp = () => {
+    const problem = pruefen('whatsapp');
+    setFehler(problem);
+    if (problem) return;
+    // Über einen echten Link öffnen – das klappt auf Handys zuverlässiger
+    const a = document.createElement('a');
+    a.href = `https://wa.me/${KONTAKT.whatsapp}?text=${encodeURIComponent(text)}`;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
     document.body.appendChild(a);
     a.click();
     a.remove();
-    setGesendet(weg);
-    setKopiert(false);
   };
 
   const beschriftung = 'block klein font-semibold mb-1.5';
+
+  if (stand === 'fertig') {
+    return (
+      <div ref={oben} className="max-w-3xl mx-auto px-5 sm:px-8 pt-12 scroll-mt-24" role="status">
+        {vorschau && <p className="klein mb-6 bg-sonne/25 rounded-sm px-3 py-2">Vorschau: So sieht es nach dem Absenden aus. Es wurde nichts verschickt.</p>}
+        <h1 className="text-4xl sm:text-5xl">Danke, Ihre Anfrage ist unterwegs</h1>
+        <p className="mt-4 text-lg">
+          {KONTAKT.name} meldet sich bei Ihnen unter {f.email.trim()}. Die Buchung ist erst nach Bestätigung verbindlich.
+        </p>
+        <dl className="mt-8 divide-y divide-linie border-y border-linie">
+          {[
+            ['Wohnung', wohnungText],
+            ['Anreise', datumLang(f.anreise)],
+            ['Abreise', datumLang(f.abreise)],
+            ...preise.map(({ w, r }) => [preise.length > 1 ? `Preis ${w.name}` : 'Preis', `${euro(r.gesamt)} inkl. Endreinigung`]),
+          ].map(([k, v]) => (
+            <div key={k} className="py-3 sm:grid sm:grid-cols-[10rem_1fr] gap-4">
+              <dt className="font-semibold">{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-6">
+          Noch etwas vergessen? Rufen Sie einfach an: <a className="verweis" href={KONTAKT.telefonLink}>{KONTAKT.telefon}</a>
+        </p>
+        <Link to="/umgebung" className="knopf mt-8">Umgebung entdecken</Link>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-12">
       <h1 className="text-4xl sm:text-5xl">Anfrage</h1>
       <p className="mt-4 max-w-[38rem] text-lg">
-        Füllen Sie die Felder aus und schicken Sie die Anfrage per E-Mail oder WhatsApp.
-        Ihr E-Mail-Programm oder WhatsApp öffnet sich dann mit dem fertigen Text.
+        Wählen Sie Ihren Wunschtermin, sehen Sie sofort den Preis und schicken Sie die Anfrage direkt ab.
+        Wir antworten Ihnen per E-Mail oder Telefon.
       </p>
 
       <div className="mt-10 grid gap-14 lg:grid-cols-[1fr_300px]">
-        <form className="space-y-6 max-w-2xl" onSubmit={(e) => { e.preventDefault(); senden('mail'); }} noValidate>
+        <form className="space-y-6 max-w-2xl" onSubmit={(e) => { e.preventDefault(); void senden(); }} noValidate>
           <div>
             <label htmlFor="wohnung" className={beschriftung}>Wohnung</label>
             <select id="wohnung" className="feld" value={f.wohnung} onChange={(e) => setF({ ...f, wohnung: e.target.value, anreise: '', abreise: '' })}>
@@ -186,12 +242,6 @@ export default function KontaktPage() {
                         <dd className="tabular-nums">{euro(z.summe)}</dd>
                       </div>
                     ))}
-                    {r.rabatt > 0 && (
-                      <div className="flex justify-between gap-4 py-1.5 text-wasser font-semibold">
-                        <dt>Eine Nacht gratis (ab {w.gratisNachtAb} Nächten)</dt>
-                        <dd className="tabular-nums">−{euro(r.rabatt)}</dd>
-                      </div>
-                    )}
                     {r.zusatz.map((z) => (
                       <div key={z.text} className="flex justify-between gap-4 py-1.5">
                         <dt>{z.text}</dt>
@@ -207,6 +257,12 @@ export default function KontaktPage() {
                       <dd className="tabular-nums">{euro(r.gesamt)}</dd>
                     </div>
                   </dl>
+                  {r.ersparnis > 0 && (
+                    <div className="mt-3 bg-sonne/25 rounded-sm px-3 py-2.5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                      <span className="font-semibold">Sie sparen {euro(r.ersparnis)}</span>
+                      <span className="klein">Vergleichspreis auf Booking.com: <span className="tabular-nums">{euro(r.gesamt + r.ersparnis)}</span></span>
+                    </div>
+                  )}
                 </div>
               ))}
               <p className="klein mt-3 text-wasser font-semibold">{DIREKT_VORTEIL}</p>
@@ -264,6 +320,14 @@ export default function KontaktPage() {
               <input id="name" className="feld" autoComplete="name" value={f.name} onChange={setze('name')} required />
             </div>
             <div>
+              <label htmlFor="email" className={beschriftung}>Ihre E-Mail-Adresse</label>
+              <input id="email" type="email" className="feld" autoComplete="email" value={f.email} onChange={setze('email')} required />
+            </div>
+            <div className="hidden" aria-hidden="true">
+              <label htmlFor="website">Website</label>
+              <input id="website" tabIndex={-1} autoComplete="off" value={f.website} onChange={setze('website')} />
+            </div>
+            <div>
               <label htmlFor="telefon" className={beschriftung}>Telefon <span className="font-normal text-schilf">(freiwillig)</span></label>
               <input id="telefon" type="tel" className="feld" autoComplete="tel" value={f.telefon} onChange={setze('telefon')} />
             </div>
@@ -277,26 +341,13 @@ export default function KontaktPage() {
           {fehler && <p role="alert" className="klein font-semibold text-[#9b2c1f]">{fehler}</p>}
 
           <div className="flex flex-wrap gap-3 pt-2">
-            <button type="submit" className="knopf"><Brief className="w-4 h-4" /> Per E-Mail senden</button>
-            <button type="button" className="knopf knopf-hell" onClick={() => senden('whatsapp')}><Sprechblase className="w-4 h-4" /> Per WhatsApp senden</button>
+            <button type="submit" className="knopf disabled:opacity-60" disabled={stand === 'sendet'}>
+              <Brief className="w-4 h-4" /> {stand === 'sendet' ? 'Wird gesendet …' : 'Anfrage senden'}
+            </button>
+            <button type="button" className="knopf knopf-hell" onClick={perWhatsApp}><Sprechblase className="w-4 h-4" /> Lieber per WhatsApp</button>
           </div>
 
-          {gesendet && (
-            <div className="bg-papier border border-linie rounded-md p-4 klein" role="status">
-              {gesendet === 'mail'
-                ? 'Ihr E-Mail-Programm sollte sich jetzt mit der fertigen Anfrage geöffnet haben. Bitte dort noch auf „Senden“ tippen.'
-                : 'WhatsApp sollte sich jetzt mit der fertigen Nachricht geöffnet haben. Bitte dort noch auf „Senden“ tippen.'}
-              <br />
-              Hat sich nichts geöffnet? Kopieren Sie Ihre Anfrage und schicken Sie sie an{' '}
-              <a className="verweis" href={`mailto:${KONTAKT.email}`}>{KONTAKT.email}</a> oder per WhatsApp an {KONTAKT.telefon}. Oder rufen Sie einfach an:{' '}
-              <a className="verweis" href={KONTAKT.telefonLink}>{KONTAKT.telefon}</a>.
-              <pre className="mt-3 whitespace-pre-wrap font-sans bg-white border border-linie rounded-sm p-3 max-h-60 overflow-auto">{text}</pre>
-              <button type="button" onClick={kopieren} className="knopf knopf-hell mt-3 !py-2">
-                {kopiert ? 'Kopiert' : 'Anfrage kopieren'}
-              </button>
-            </div>
-          )}
-          <p className="klein text-schilf">Die Buchung ist erst nach Bestätigung verbindlich.</p>
+          <p className="klein text-schilf">Die Anfrage ist unverbindlich. Wir nutzen Ihre Angaben nur, um sie zu beantworten. Mehr dazu in der <Link to="/datenschutz" className="verweis">Datenschutzerklärung</Link>.</p>
         </form>
 
         <aside className="klein space-y-6">

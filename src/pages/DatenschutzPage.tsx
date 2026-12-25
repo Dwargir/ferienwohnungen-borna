@@ -35,11 +35,16 @@ export default function DatenschutzPage() {
       <section>
         <h2>Anfragen per E-Mail, WhatsApp oder Telefon</h2>
         <p>
-          Das Anfrageformular speichert und versendet selbst keine Daten. Es setzt nur einen Text zusammen und öffnet
-          damit Ihr eigenes E-Mail-Programm oder WhatsApp. Erst wenn Sie dort auf „Senden“ tippen, erhalten wir Ihre
-          Angaben. Wir verwenden sie ausschließlich, um Ihre Anfrage zu beantworten und eine Buchung abzuwickeln
-          (Art. 6 Abs. 1 lit. b DSGVO). Die Daten werden gelöscht, sobald sie dafür nicht mehr benötigt werden und keine
-          gesetzlichen Aufbewahrungsfristen bestehen.
+          Wenn Sie das Anfrageformular absenden, übertragen wir Ihre Angaben (Reisedaten, Personenzahl, Name,
+          E-Mail-Adresse und freiwillig Telefonnummer und Nachricht) verschlüsselt an unseren Server und von dort per
+          E-Mail an uns. Unser E-Mail-Postfach liegt bei WEB.DE (1&amp;1 Mail &amp; Media GmbH, Karlsruhe). Wir verwenden die
+          Angaben ausschließlich, um Ihre Anfrage zu beantworten und eine Buchung abzuwickeln (Art. 6 Abs. 1 lit. b DSGVO).
+          Auf dem Server bleibt eine Kopie, die in der Regel nach 90 Tagen automatisch gelöscht wird. E-Mails löschen
+          wir, sobald sie nicht mehr benötigt werden und keine gesetzlichen Aufbewahrungsfristen bestehen.
+        </p>
+        <p>
+          Zum Schutz vor Missbrauch zählen wir kurzzeitig, wie viele Anfragen von einem Anschluss kommen. Dafür speichern
+          wir einen aus der IP-Adresse berechneten Prüfwert, in der Regel für 24 Stunden (Art. 6 Abs. 1 lit. f DSGVO).
         </p>
         <p>
           WhatsApp wird von WhatsApp Ireland Ltd. betrieben. Wenn Sie uns über WhatsApp schreiben, gelten zusätzlich

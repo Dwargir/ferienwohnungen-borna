@@ -41,7 +41,7 @@ export const SEITEN = {
   '/kontakt': {
     titel: 'Ferienwohnung in Borna anfragen – Preis sofort berechnen',
     beschreibung:
-      'Wunschtermin im Kalender wählen, Preis sofort sehen und die Anfrage per E-Mail oder WhatsApp senden. Ferienwohnungen Borna, Robert-Koch-Straße 26.',
+      'Wunschtermin im Kalender wählen, Preis sofort sehen und die Anfrage direkt abschicken. Ferienwohnungen Borna, Robert-Koch-Straße 26.',
     bild: 'haus-eingang.jpg',
   },
   '/impressum': {

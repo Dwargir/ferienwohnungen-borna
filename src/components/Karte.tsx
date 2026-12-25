@@ -130,7 +130,10 @@ export default function Karte({ orte, haus, gewaehlt, onWaehlen, route }: Props)
     });
     k.on('mouseout', () => k.scrollWheelZoom.disable());
     karte.current = k;
+    const beobachter = new ResizeObserver(() => k.invalidateSize());
+    beobachter.observe(feld.current!);
     return () => {
+      beobachter.disconnect();
       k.remove();
       karte.current = null;
     };
@@ -187,5 +190,5 @@ export default function Karte({ orte, haus, gewaehlt, onWaehlen, route }: Props)
     if (gewaehlt === null) karte.current?.closePopup();
   }, [gewaehlt, orte]);
 
-  return <div ref={feld} className="karte h-[26rem] sm:h-[32rem] lg:h-[38rem] rounded-md border border-linie" role="region" aria-label="Karte der Umgebung" />;
+  return <div ref={feld} className="karte h-[26rem] sm:h-[32rem] lg:h-auto lg:flex-[3] lg:min-h-0 rounded-md border border-linie" role="region" aria-label="Karte der Umgebung" />;
 }

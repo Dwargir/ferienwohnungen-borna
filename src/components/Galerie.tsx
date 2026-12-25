@@ -59,7 +59,7 @@ export default function Galerie({ fotos, name }: Props) {
             <img src={f.src} alt={f.titel || name} loading={i === 0 ? 'eager' : 'lazy'} className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
             {i === SICHTBAR - 1 && weitere > 0 && (
               <span className="absolute inset-0 bg-see/60 text-white flex items-center justify-center klein font-semibold">
-                {weitere} weitere Fotos
+                {weitere} {(weitere) === 1 ? 'weiteres Foto' : 'weitere Fotos'}
               </span>
             )}
           </button>

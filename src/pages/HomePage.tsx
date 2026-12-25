@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import KontaktWege from '../components/KontaktWege';
 import Bewertung from '../components/Bewertung';
-import { wohnungen, euro, highlights, DIREKT_VORTEIL, startseite } from '../data/wohnungen';
+import { wohnungen, euro, highlights, DIREKT_VORTEIL, WILLKOMMEN, startseite } from '../data/wohnungen';
 import { fotosFuer } from '../data/fotos';
 
 /*
@@ -54,6 +54,7 @@ export default function HomePage() {
       <section id="wohnungen" className="max-w-6xl mx-auto px-5 sm:px-8 pt-16 sm:pt-20 scroll-mt-20">
         <h2 className="text-3xl sm:text-4xl">{startseite.wohnungenUeberschrift}</h2>
         <p className="mt-3 font-semibold text-wasser">{DIREKT_VORTEIL}</p>
+        {WILLKOMMEN && <p className="mt-1">{WILLKOMMEN}</p>}
         <div className="mt-8 grid gap-10 md:grid-cols-2">
           {wohnungen.map((w) => {
             const bild = fotosFuer(w.id)[0];
@@ -80,6 +81,9 @@ export default function HomePage() {
                     ab <span className="text-lg font-semibold">{euro(w.preis)}</span>
                     <br />
                     pro Nacht
+                    {w.bookingPreise.werktags > w.preise.werktags && (
+                      <span className="block text-see/75">Booking.com: ab {euro(w.bookingPreise.werktags)}</span>
+                    )}
                   </div>
                 </div>
               </Link>

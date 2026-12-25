@@ -50,7 +50,9 @@ export function berechne(w: Wohnung, von: string, bis: string, extras: Extras = 
     })
     .filter((z) => z.anzahl > 0);
   const uebernachtung = liste.reduce((a, n) => a + n.preis, 0);
-  const rabatt = w.gratisNachtAb && liste.length >= w.gratisNachtAb ? Math.min(...liste.map((n) => n.preis)) : 0;
+  // Vergleich: dieselben Nächte zu unseren Preisen auf Booking.com. Nur, wenn für jede Nacht ein Booking-Preis bekannt ist.
+  const alleBekannt = liste.every((n) => w.bookingPreise[n.stufe] > 0);
+  const ersparnis = alleBekannt ? Math.max(0, liste.reduce((a, n) => a + w.bookingPreise[n.stufe] - n.preis, 0)) : 0;
   const zusatz: { text: string; betrag: number }[] = [];
   if (w.kaminholz && extras.koerbeKaminholz > 0) {
     zusatz.push({
@@ -63,9 +65,9 @@ export function berechne(w: Wohnung, von: string, bis: string, extras: Extras = 
   return {
     anzahl: liste.length,
     zeilen,
-    rabatt,
     zusatz,
     reinigung: ENDREINIGUNG,
-    gesamt: uebernachtung - rabatt + zusatzSumme + ENDREINIGUNG,
+    gesamt: uebernachtung + zusatzSumme + ENDREINIGUNG,
+    ersparnis,
   };
 }

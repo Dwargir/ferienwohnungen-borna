@@ -237,6 +237,12 @@
         "weg": "31 km · 33 Min.",
         "lage": "51.34050, 12.37470"
       }
+    ],
+    "bild": [
+      {
+        "datei": "haus-borna-stadtpark.jpg",
+        "text": "Fontäne am Breiten Teich in Borna"
+      }
     ]
   },
   "wohnungen": [
@@ -248,8 +254,9 @@
       "preis_werktags": 95,
       "preis_wochenende": 112,
       "preis_weihnachten": 117,
-      "angebot": "Ab 7 Nächten ist eine Nacht gratis.",
-      "gratis_nacht_ab": 7,
+      "booking_werktags": 102,
+      "booking_wochenende": 120,
+      "booking_weihnachten": 125,
       "personen": 3,
       "groesse": "50 m²",
       "schlafzimmer": 1,
@@ -388,8 +395,9 @@
       "preis_werktags": 92,
       "preis_wochenende": 109,
       "preis_weihnachten": 112,
-      "angebot": "",
-      "gratis_nacht_ab": 0,
+      "booking_werktags": 99,
+      "booking_wochenende": 116,
+      "booking_weihnachten": 120,
       "personen": 3,
       "groesse": "50 m²",
       "schlafzimmer": 2,
@@ -508,13 +516,11 @@
     "babybett": 10,
     "direkt_vorteil": "Profitieren Sie von unseren Preisen für Direktbuchungen.",
     "weihnachts_naechte": [
-      "2026-12-24",
-      "2026-12-25",
-      "2026-12-26",
       "2027-12-24",
       "2027-12-25",
       "2027-12-26"
-    ]
+    ],
+    "willkommen": "Ab 3 Nächten bekommen Sie eine Flasche Sekt als Willkommensgeschenk."
   },
   "kontakt": {
     "name": "Uta Finke",

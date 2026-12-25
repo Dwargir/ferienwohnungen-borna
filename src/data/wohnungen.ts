@@ -22,6 +22,7 @@ export interface Wohnung {
   kurz: string;
   preis: number; // günstigster Preis pro Nacht (für „ab …“)
   preise: { werktags: number; wochenende: number; weihnachten: number };
+  bookingPreise: { werktags: number; wochenende: number; weihnachten: number }; // zum Vergleich, 0 = nicht anzeigen
   personen: number;
   groesse?: string;
   schlafzimmer: number;
@@ -30,8 +31,6 @@ export interface Wohnung {
   betten: string[];
   ausstattung: string[];
   hinweise: string[];
-  angebot?: string;
-  gratisNachtAb?: number; // ab so vielen Nächten ist die günstigste Nacht gratis
   kaminholz: boolean;
   // Gästebewertung auf Booking.com
   bewertung: { note: number; anzahl: number; link: string };
@@ -45,7 +44,7 @@ export let MINDESTAUFENTHALT = 2;
 export let KAMINHOLZ_PRO_KORB = 10;   // Euro pro Korb
 export let BABYBETT_PRO_AUFENTHALT = 10; // Euro für den ganzen Aufenthalt
 // Nächte mit Weihnachtspreis (JJJJ-MM-TT) – im Admin unter „Preise & Kontakt“ einstellbar
-export let WEIHNACHTSNAECHTE: string[] = ['2026-12-24', '2026-12-25', '2026-12-26', '2027-12-24', '2027-12-25', '2027-12-26'];
+export let WEIHNACHTSNAECHTE: string[] = ['2027-12-24', '2027-12-25', '2027-12-26'];
 
 export const KONTAKT = {
   name: 'Uta Finke',
@@ -66,6 +65,7 @@ export const wohnungen: Wohnung[] = [
     kurz: 'Mit Kamin und eigener Terrasse',
     preis: 95,
     preise: { werktags: 95, wochenende: 112, weihnachten: 117 },
+    bookingPreise: { werktags: 102, wochenende: 120, weihnachten: 125 },
     personen: 3,
     groesse: '50 m²',
     schlafzimmer: 1,
@@ -92,8 +92,6 @@ export const wohnungen: Wohnung[] = [
       'Kostenloser Parkplatz direkt vor der Wohnung',
       'Kaminholz für 10 € pro Korb',
     ],
-    angebot: 'Ab 7 Nächten ist eine Nacht gratis.',
-    gratisNachtAb: 7,
     kaminholz: true,
     bewertung: { note: 8.9, anzahl: 61, link: 'https://www.booking.com/hotel/de/simply-good-appartment.de.html' },
     fotos: [
@@ -114,6 +112,7 @@ export const wohnungen: Wohnung[] = [
     kurz: 'Zwei getrennte Schlafzimmer',
     preis: 92,
     preise: { werktags: 92, wochenende: 109, weihnachten: 112 },
+    bookingPreise: { werktags: 99, wochenende: 116, weihnachten: 120 },
     personen: 3,
     groesse: '50 m²',
     schlafzimmer: 2,
@@ -233,6 +232,7 @@ export function preisstufeName(key: 'werktags' | 'wochenende' | 'weihnachten') {
   return zeitraum ? `${name} (${zeitraum})` : name;
 }
 
+export let WILLKOMMEN = 'Ab 3 Nächten bekommen Sie eine Flasche Sekt als Willkommensgeschenk.';
 export let DIREKT_VORTEIL = 'Profitieren Sie von unseren Preisen für Direktbuchungen.';
 export const DIREKT_HINWEIS = 'Diese Preise gelten, wenn Sie direkt bei uns anfragen und buchen – per Telefon, WhatsApp oder E-Mail.';
 
@@ -276,6 +276,7 @@ export function uebernehmeInhalt(i: any) {
   KAMINHOLZ_PRO_KORB = zahl(a.kaminholz_pro_korb, KAMINHOLZ_PRO_KORB);
   BABYBETT_PRO_AUFENTHALT = zahl(a.babybett, BABYBETT_PRO_AUFENTHALT);
   WEIHNACHTSNAECHTE = datumListe(a.weihnachts_naechte, WEIHNACHTSNAECHTE);
+  if (typeof a.willkommen === 'string') WILLKOMMEN = a.willkommen.trim();
   DIREKT_VORTEIL = txt(a.direkt_vorteil, DIREKT_VORTEIL);
 
   const st = i.startseite ?? {};
@@ -309,6 +310,11 @@ export function uebernehmeInhalt(i: any) {
         wochenende: zahl(d.preis_wochenende, w.preise.wochenende),
         weihnachten: zahl(d.preis_weihnachten, w.preise.weihnachten),
       };
+      w.bookingPreise = {
+        werktags: zahl(d.booking_werktags, w.bookingPreise.werktags),
+        wochenende: zahl(d.booking_wochenende, w.bookingPreise.wochenende),
+        weihnachten: zahl(d.booking_weihnachten, w.bookingPreise.weihnachten),
+      };
       w.preis = Math.min(w.preise.werktags, w.preise.wochenende);
       w.personen = Math.round(zahl(d.personen, w.personen));
       w.groesse = txt(d.groesse, w.groesse ?? '') || undefined;
@@ -318,8 +324,6 @@ export function uebernehmeInhalt(i: any) {
       w.betten = textListe(d.betten, w.betten);
       w.ausstattung = textListe(d.ausstattung, w.ausstattung);
       w.hinweise = textListe(d.hinweise, w.hinweise);
-      w.angebot = typeof d.angebot === 'string' ? d.angebot.trim() || undefined : w.angebot;
-      w.gratisNachtAb = typeof d.gratis_nacht_ab === 'number' ? (d.gratis_nacht_ab > 0 ? d.gratis_nacht_ab : undefined) : w.gratisNachtAb;
       w.bewertung = {
         note: zahl(d.bewertung_note, w.bewertung.note),
         anzahl: Math.round(zahl(d.bewertung_anzahl, w.bewertung.anzahl)),

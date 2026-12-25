@@ -65,13 +65,18 @@ export default function UmgebungPage() {
       </div>
 
       <div className="mt-5 grid gap-8 lg:grid-cols-[1.35fr_1fr] lg:items-start">
-        <div ref={kartenFeld} className="scroll-mt-28 lg:sticky lg:top-24 min-w-0">
-          <Suspense fallback={<div className="h-[26rem] sm:h-[32rem] lg:h-[38rem] rounded-md bg-linie/50" />}>
+        <div ref={kartenFeld} className="scroll-mt-28 lg:sticky lg:top-24 min-w-0 lg:h-[calc(100vh-7.5rem)] lg:min-h-[34rem] lg:max-h-[60rem] lg:flex lg:flex-col">
+          <Suspense fallback={<div className="h-[26rem] sm:h-[32rem] lg:h-auto lg:flex-[3] rounded-md bg-linie/50" />}>
             <Karte orte={orte} haus={umgebung.haus} gewaehlt={gewaehlt} onWaehlen={setGewaehlt} route={route} />
           </Suspense>
           <p className="mt-2 klein text-see/75">
             Entfernungen ab {KONTAKT.strasse}, gerundet{bereich === 'ausfluege' ? '. Fahrzeiten mit dem Auto.' : '.'}
           </p>
+          {umgebung.bild && (
+            <figure className="hidden lg:block relative mt-4 flex-[2] min-h-0">
+              <img src={umgebung.bild.src} alt={umgebung.bild.titel} className="absolute inset-0 w-full h-full object-cover rounded-md" />
+            </figure>
+          )}
         </div>
 
         <div className="space-y-7">
@@ -99,6 +104,7 @@ export default function UmgebungPage() {
               </ul>
             </section>
           ))}
+          {umgebung.bild && <img src={umgebung.bild.src} alt={umgebung.bild.titel} loading="lazy" className="lg:hidden w-full rounded-md" />}
         </div>
       </div>
 

@@ -64,6 +64,7 @@ const orte = (liste: unknown[]) => liste.map(zuOrt).filter((o): o is Ort => o !=
 export const umgebung = {
   titel: "Umgebung",
   einleitung: "Tippen Sie auf eine Nummer in der Karte oder auf einen Ort in der Liste. Dann sehen Sie, was dort ist und wie weit es von den Wohnungen entfernt ist.",
+  bild: { src: '/bilder/haus-borna-stadtpark.jpg', titel: 'Fontäne am Breiten Teich in Borna' } as { src: string; titel: string } | null,
   haus: [51.13211, 12.5039] as [number, number],
   nah: orte(NAH),
   ausfluege: orte(AUSFLUEGE),
@@ -75,6 +76,10 @@ export function uebernehmeUmgebung(u: any) {
   if (typeof u.titel === 'string' && u.titel.trim()) umgebung.titel = u.titel.trim();
   if (typeof u.einleitung === 'string' && u.einleitung.trim()) umgebung.einleitung = u.einleitung.trim();
   umgebung.haus = leseLage(u.haus_lage) ?? umgebung.haus;
+  if (Array.isArray(u.bild)) {
+    const b = u.bild[0];
+    umgebung.bild = b && typeof b.datei === 'string' && /^[a-z0-9._-]+$/i.test(b.datei) ? { src: `/bilder/${b.datei}`, titel: typeof b.text === 'string' ? b.text : '' } : null;
+  }
   if (Array.isArray(u.nah)) umgebung.nah = orte(u.nah);
   if (Array.isArray(u.ausfluege)) umgebung.ausfluege = orte(u.ausfluege);
 }

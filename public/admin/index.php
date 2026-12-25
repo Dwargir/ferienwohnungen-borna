@@ -29,6 +29,7 @@ $DATEN = __DIR__ . '/daten';
 $PW_DATEI = $DATEN . '/pw.php';
 $VERSUCHE_DATEI = $DATEN . '/versuche.json';
 $BACKUP_DATEI = $DATEN . '/inhalt.backup.json';
+$ANFRAGEN_DATEI = $DATEN . '/anfragen.json';
 
 /* ---------- Grundeinstellungen ---------- */
 
@@ -81,6 +82,25 @@ function schreibe_atomar(string $datei, string $inhalt): bool {
     return false;
   }
   return true;
+}
+
+// Anfragen vom Formular; älter als 90 Tage wird gelöscht
+function aktuelle_anfragen(string $datei, ?string $ohneId = null): array {
+  $h = is_file($datei) ? @fopen($datei, 'c+') : false;
+  if (!$h) return [];
+  flock($h, LOCK_EX);
+  $alt = json_decode((string) stream_get_contents($h), true);
+  $alt = is_array($alt) ? $alt : [];
+  $neu = array_values(array_filter($alt, fn($a) => is_array($a) && ($a['zeit'] ?? 0) > time() - 90 * 86400 && ($a['id'] ?? '') !== $ohneId));
+  if (count($neu) !== count($alt)) {
+    ftruncate($h, 0);
+    rewind($h);
+    fwrite($h, json_encode($neu, JSON_UNESCAPED_UNICODE));
+    fflush($h);
+  }
+  flock($h, LOCK_UN);
+  fclose($h);
+  return $neu;
 }
 
 function ip(): string {
@@ -330,12 +350,12 @@ if ($aktion === 'logout') {
 }
 
 // Ab hier nur angemeldet
-if (in_array($aktion, ['daten', 'speichern', 'upload', 'passwort'], true)) {
+if (in_array($aktion, ['daten', 'speichern', 'upload', 'passwort', 'anfrage_loeschen'], true)) {
   if (!$eingerichtet || !angemeldet()) json_antwort(['fehler' => 'Bitte neu anmelden.'], 401);
   $_SESSION['zeit'] = time();
 
   if ($aktion === 'daten') {
-    json_antwort(['felder' => lese_json($FELDER_DATEI), 'inhalt' => lese_json($INHALT_DATEI), 'csrf' => csrf_token()]);
+    json_antwort(['felder' => lese_json($FELDER_DATEI), 'inhalt' => lese_json($INHALT_DATEI), 'anfragen' => aktuelle_anfragen($ANFRAGEN_DATEI), 'csrf' => csrf_token()]);
   }
 
   if ($methode !== 'POST') json_antwort(['fehler' => 'Nur POST erlaubt.'], 405);
@@ -355,6 +375,10 @@ if (in_array($aktion, ['daten', 'speichern', 'upload', 'passwort'], true)) {
       json_antwort(['fehler' => 'Speichern fehlgeschlagen (Schreibrechte prüfen).'], 500);
     }
     json_antwort(['ok' => true, 'inhalt' => $neu]);
+  }
+
+  if ($aktion === 'anfrage_loeschen') {
+    json_antwort(['ok' => true, 'anfragen' => aktuelle_anfragen($ANFRAGEN_DATEI, (string) ($_POST['id'] ?? ''))]);
   }
 
   if ($aktion === 'upload') {
@@ -507,7 +531,7 @@ $e = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
 <script nonce="<?= $e($nonce) ?>">
 (() => {
   'use strict';
-  let FELDER = null, DATEN = null, CSRF = '', geaendert = false, aktiverReiter = 0;
+  let FELDER = null, DATEN = null, ANFRAGEN = [], CSRF = '', geaendert = false, aktiverReiter = 0;
   const $ = (t, a = {}, ...k) => {
     const el = document.createElement(t);
     for (const [n, v] of Object.entries(a)) {
@@ -526,18 +550,59 @@ $e = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
     const r = await fetch('?aktion=daten', { credentials: 'same-origin' });
     if (r.status === 401) { location.reload(); return; }
     const j = await r.json();
-    FELDER = j.felder; DATEN = j.inhalt || {}; CSRF = j.csrf;
+    FELDER = j.felder; DATEN = j.inhalt || {}; ANFRAGEN = j.anfragen || []; CSRF = j.csrf;
     zeigeReiter();
   }
 
   function zeigeReiter() {
     const leiste = document.getElementById('reiter');
     leiste.replaceChildren(...(FELDER.gruppen || []).map((g, i) =>
-      $('button', { type: 'button', role: 'tab', 'aria-selected': String(i === aktiverReiter), text: g.titel, onclick: () => { aktiverReiter = i; zeigeReiter(); } })));
+      $('button', { type: 'button', role: 'tab', 'aria-selected': String(i === aktiverReiter), text: g.titel, onclick: () => { aktiverReiter = i; zeigeReiter(); } })),
+      $('button', { type: 'button', role: 'tab', 'aria-selected': String(aktiverReiter === 'anfragen'), text: `Anfragen (${ANFRAGEN.length})`, onclick: () => { aktiverReiter = 'anfragen'; zeigeReiter(); } }));
+    if (aktiverReiter === 'anfragen') { document.getElementById('inhalt').replaceChildren(anfragenListe()); return; }
     const g = FELDER.gruppen[aktiverReiter];
     const box = $('div', { class: 'karte' });
     for (const f of g.felder) box.append(feld(f, DATEN));
     document.getElementById('inhalt').replaceChildren(box);
+  }
+
+  // Anfragen vom Formular (nur ansehen, Nächte sperren, löschen)
+  function anfragenListe() {
+    const box = $('div', { class: 'karte' }, $('h2', { text: 'Anfragen von der Website' }),
+      $('p', { class: 'hinweis', text: 'Jede Anfrage kommt auch per E-Mail. Hier stehen sie zur Sicherheit noch 90 Tage.' }));
+    if (!ANFRAGEN.length) box.append($('p', { text: 'Noch keine Anfragen.' }));
+    const tag = (d) => d.split('-').reverse().join('.');
+    for (const a of ANFRAGEN) {
+      const wann = new Date(a.zeit * 1000).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
+      const zeile = (n, w) => w ? $('div', {}, $('strong', { text: n + ': ' }), w) : null;
+      const sperren = (id) => {
+        const w = (DATEN.wohnungen || []).find((x) => x._id === id);
+        if (!w) return null;
+        const naechte = [];
+        for (let d = new Date(a.anreise + 'T12:00:00Z'); d.toISOString().slice(0, 10) < a.abreise; d.setUTCDate(d.getUTCDate() + 1)) naechte.push(d.toISOString().slice(0, 10));
+        const fertig = naechte.every((n) => (w.gesperrt || []).includes(n));
+        return $('button', { type: 'button', class: 'klein', disabled: fertig, text: fertig ? `${w.name}: gesperrt` : `${w.name}: Nächte sperren`, onclick: () => {
+          w.gesperrt = [...new Set([...(w.gesperrt || []), ...naechte])].sort();
+          markiere(); status('Nächte eingetragen. Jetzt noch „Änderungen speichern“ tippen.'); zeigeReiter();
+        } });
+      };
+      box.append($('div', { class: 'gruppe' },
+        $('h2', { text: `${a.name}, ${tag(a.anreise)} bis ${tag(a.abreise)}` }),
+        a.verschickt ? null : $('p', { class: 'fehler', text: 'Achtung: Die E-Mail zu dieser Anfrage konnte nicht verschickt werden.' }),
+        zeile('Eingang', wann), zeile('Wohnung', a.wohnung), zeile('Nächte', String(a.naechte)), zeile('Personen', a.personen), zeile('Zusätzlich', a.extras), zeile('Preis', a.preis),
+        zeile('E-Mail', $('a', { href: 'mailto:' + encodeURIComponent(a.email).replace('%40', '@'), text: a.email })),
+        a.telefon ? zeile('Telefon', $('a', { href: 'tel:' + a.telefon.replace(/[^0-9+]/g, ''), text: a.telefon })) : null,
+        zeile('Nachricht', a.nachricht),
+        $('p', { style: 'display:flex;gap:8px;flex-wrap:wrap' }, a.wohnungen.map(sperren),
+          $('button', { type: 'button', class: 'weg klein', text: 'Anfrage löschen', onclick: async () => {
+            if (!confirm(`Anfrage von ${a.name} löschen?`)) return;
+            const fd = new FormData(); fd.append('id', a.id);
+            const r = await fetch('?aktion=anfrage_loeschen', { method: 'POST', body: fd, headers: { 'X-CSRF-Token': CSRF }, credentials: 'same-origin' });
+            const j = await r.json();
+            if (r.ok) { ANFRAGEN = j.anfragen; zeigeReiter(); } else alert(j.fehler || 'Fehler');
+          } }))));
+    }
+    return box;
   }
 
   // Ein Feld zeichnen; „ziel“ ist das Objekt, in dem der Wert liegt

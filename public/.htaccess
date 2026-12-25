@@ -13,6 +13,9 @@ Options -Indexes
   # Belegungsabgleich mit Booking.com
   RewriteRule ^api/ical-proxy/?$ api/ical-proxy.php [L,QSA]
 
+  # Anfrageformular
+  RewriteRule ^api/anfrage/?$ api/anfrage.php [L]
+
   # Kalender für Booking.com: /api/kalender/simply-good.ics
   RewriteRule ^api/kalender/([a-z0-9-]+)\.ics$ api/kalender.php?wohnung=$1 [L]
 
