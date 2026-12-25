@@ -189,7 +189,7 @@ export const highlights = [
   { wert: '9,3', titel: 'Lage', text: 'So bewerten Gäste die ruhige Lage am Stadtrand.' },
   { wert: '9,4', titel: 'Gastgeberin', text: 'Gäste loben die herzliche Betreuung.' },
   { wert: 'WLAN', titel: 'Ideal zum Arbeiten', text: 'Kostenloses WLAN und ein ruhiger Platz – gut für Geschäftsreisen.' },
-  { wert: 'Gratis', titel: 'Parken am Haus', text: 'Ihr Auto steht kostenlos direkt vor der Tür.' },
+  { wert: 'Gratis', titel: 'Parken am Haus', text: 'Ihr Auto steht kostenlos direkt vor der Tür, Ihre Fahrräder stehen sicher in der Fahrradgarage.' },
 ];
 
 // Bezeichnungen der Preisstufen (Preise pro Nacht)
