@@ -28,6 +28,9 @@ const wohnungen = inhalt.wohnungen ?? [];
 
 /* ---------- strukturierte Daten ---------- */
 
+const geoTeile = String(inhalt.umgebung?.haus_lage ?? '').split(',').map(Number);
+const geo = geoTeile.length === 2 && geoTeile.every((n) => n) ? geoTeile : null;
+
 const unterkunftId = `${SITE_URL}/#unterkunft`;
 const unterkunft = {
   '@type': 'LodgingBusiness',
@@ -46,6 +49,7 @@ const unterkunft = {
     addressRegion: 'Sachsen',
     addressCountry: 'DE',
   },
+  ...(geo ? { geo: { '@type': 'GeoCoordinates', latitude: geo[0], longitude: geo[1] } } : {}),
   amenityFeature: ['Kostenloses WLAN', 'Kostenloser Parkplatz', 'Garten', 'Fahrradgarage'].map((name) => ({
     '@type': 'LocationFeatureSpecification',
     name,
@@ -90,7 +94,7 @@ function strukturierteDaten(seite) {
   } else {
     const w = wohnungen.find((x) => '/' + x._id === seite);
     if (w) graph.push(wohnungDaten(w), unterkunft, brotkrumen(seite, w.name));
-    else if (seite === '/verfuegbarkeit' || seite === '/kontakt') graph.push(unterkunft, brotkrumen(seite, SEITEN[seite].titel.split(' – ')[0]));
+    else if (seite === '/verfuegbarkeit' || seite === '/umgebung' || seite === '/kontakt') graph.push(unterkunft, brotkrumen(seite, SEITEN[seite].titel.split(' – ')[0]));
   }
   if (!graph.length) return '';
   const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
@@ -99,7 +103,7 @@ function strukturierteDaten(seite) {
 
 /* ---------- lesbarer Grundinhalt (wird beim Laden durch die Seite ersetzt) ---------- */
 
-const nav = `<nav><a href="/">Startseite</a> · ${wohnungen.map((w) => `<a href="/${esc(w._id)}">${esc(w.name)}</a>`).join(' · ')} · <a href="/verfuegbarkeit">Belegung und Preise</a> · <a href="/kontakt">Anfragen</a></nav>`;
+const nav = `<nav><a href="/">Startseite</a> · ${wohnungen.map((w) => `<a href="/${esc(w._id)}">${esc(w.name)}</a>`).join(' · ')} · <a href="/umgebung">Umgebung</a> · <a href="/verfuegbarkeit">Belegung und Preise</a> · <a href="/kontakt">Anfragen</a></nav>`;
 const kontaktText = `<p>${esc(k.name)}, ${esc(k.strasse)}, ${esc(k.ort)} · Telefon und WhatsApp: <a href="tel:${esc(telefonInt)}">${esc(k.telefon)}</a> · E-Mail: <a href="mailto:${esc(k.email)}">${esc(k.email)}</a></p>`;
 // Preise stehen bewusst nicht im Grundinhalt: sie ändern sich im Admin, die Seite zeigt sie immer aktuell.
 
@@ -119,6 +123,10 @@ function grundinhalt(seite) {
         .join('')}<h2>Räume</h2><ul>${(w.raeume ?? []).map((r) => `<li>${esc(r.name)}: ${esc(r.text)}</li>`).join('')}</ul><h2>Ausstattung</h2><ul>${(w.ausstattung ?? []).map((a) => `<li>${esc(a.text)}</li>`).join('')}</ul>`;
     } else if (seite === '/verfuegbarkeit') {
       teil = `<h1>Belegung und Preise</h1><p>Freie Termine und aktuelle Preise der Wohnungen ${wohnungen.map((w) => esc(w.name)).join(' und ')}. Bei Direktbuchung gelten unsere günstigeren Preise.</p>`;
+    } else if (seite === '/umgebung') {
+      const u = inhalt.umgebung ?? {};
+      const orte = (l) => `<ul>${(l ?? []).map((o) => `<li>${esc(o.name)}: ${esc(o.text)} (${esc(o.weg)})</li>`).join('')}</ul>`;
+      teil = `<h1>${esc(u.titel || 'Umgebung')}</h1><h2>In Borna</h2>${orte(u.nah)}<h2>Ausflüge mit dem Auto</h2>${orte(u.ausfluege)}`;
     } else if (seite === '/kontakt') {
       teil = `<h1>Anfrage</h1><p>Wählen Sie Ihren Wunschtermin und senden Sie die Anfrage per E-Mail oder WhatsApp.</p>`;
     } else {

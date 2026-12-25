@@ -4,6 +4,8 @@
   Die Werte hier gelten nur, falls inhalt.json fehlt oder ein Feld leer ist.
 */
 
+import { uebernehmeUmgebung } from './umgebung';
+
 export interface Foto {
   src: string;
   titel: string;
@@ -43,7 +45,7 @@ export let MINDESTAUFENTHALT = 2;
 export let KAMINHOLZ_PRO_KORB = 10;   // Euro pro Korb
 export let BABYBETT_PRO_AUFENTHALT = 10; // Euro für den ganzen Aufenthalt
 // Nächte mit Weihnachtspreis (JJJJ-MM-TT) – im Admin unter „Preise & Kontakt“ einstellbar
-export let WEIHNACHTSNAECHTE: string[] = ['2026-12-24', '2026-12-25', '2026-12-26'];
+export let WEIHNACHTSNAECHTE: string[] = ['2026-12-24', '2026-12-25', '2026-12-26', '2027-12-24', '2027-12-25', '2027-12-26'];
 
 export const KONTAKT = {
   name: 'Uta Finke',
@@ -69,7 +71,7 @@ export const wohnungen: Wohnung[] = [
     schlafzimmer: 1,
     beschreibung: [
       'Die Wohnung liegt ruhig im Erdgeschoss einer Stadtvilla am Stadtrand von Borna. Auf 50 m² ist Platz für bis zu drei Personen.',
-      'Über einen Schlüsselsafe können Sie jederzeit selbst einchecken. Fahrräder stehen sicher und kostenlos in der Garage, Leihräder sind vorhanden.',
+      'Über einen Schlüsselsafe checken Sie ab 15 Uhr selbst ein, auch spät am Abend. Fahrräder stehen sicher und kostenlos in der Garage, Leihräder sind vorhanden.',
     ],
     raeume: [
       { name: 'Wohnzimmer', text: 'Gemütlicher Wohnbereich mit Kamin' },
@@ -84,7 +86,9 @@ export const wohnungen: Wohnung[] = [
       'Föhn', 'Bügeleisen', 'Hygieneartikel', 'Parkplatz vor dem Haus', 'Leihräder', 'Fahrradgarage', 'Garten', 'Grillplatz',
     ],
     hinweise: [
+      'Anreise ab 15 Uhr, Abreise bis 11 Uhr',
       'Rauchen bitte nur auf der Terrasse',
+      'Haustiere sind nicht erlaubt',
       'Kostenloser Parkplatz direkt vor der Wohnung',
       'Kaminholz für 10 € pro Korb',
     ],
@@ -100,7 +104,7 @@ export const wohnungen: Wohnung[] = [
       bild('good-05-bad.jpg', 'Bad'),
       bild('good-06-terrasse.jpg', 'Terrasse'),
     ],
-    gesperrt: ['2026-12-24', '2026-12-25', '2026-12-26'],
+    gesperrt: [],
     bookingIcal: 'https://ical.booking.com/v1/export?t=2722b773-cfd4-44ce-8308-6ab7a3b139a6',
   },
   {
@@ -163,20 +167,11 @@ export const startseite = {
     bild('haus-luftbild.jpg', 'Luftbild mit den Seen am Horizont'),
   ],
   lagePunkte: [
-    { wert: '5 Min.', text: 'zu Fuß zu Bäcker, Supermarkt und Café' },
-    { wert: '30 Min.', text: 'mit Auto oder S-Bahn nach Leipzig' },
-    { wert: 'Seen', text: 'zum Baden und Radfahren gleich in der Nähe' },
+    { wert: '5 Min.', text: 'zu Fuß zum Café, 8 Minuten zu Bäcker und Supermarkt' },
+    { wert: '30 Min.', text: 'mit dem Auto nach Leipzig, mit der S-Bahn rund 45 Minuten' },
+    { wert: 'Seen', text: 'zum Baden und Radfahren, der nächste nur 7 km entfernt' },
   ],
 };
-
-export const umgebung = [
-  { name: 'Einkaufen', text: 'Aldi, Netto, dm, Bäcker, Café und Tankstelle – fünf Minuten zu Fuß.' },
-  { name: 'Leipzig', text: '20 bis 30 Minuten mit dem Auto über die A72 oder mit der S-Bahn.' },
-  { name: 'Neuseenland', text: 'Baden, Radfahren und Wassersport an den Seen rund um Borna. Am Markkleeberger See gibt es eine Wildwasseranlage.' },
-  { name: 'Ausflüge', text: 'Freizeitpark Belantis, Bergbau-Technik-Park, die Skatstadt Altenburg und das Kohrener Land.' },
-  { name: 'In Borna', text: 'Romanische Emmauskirche, Stadtmuseum und der Lutherweg.' },
-  { name: 'Weiter weg', text: 'Chemnitz liegt etwa 50 km entfernt, Dresden gut eine Stunde.' },
-];
 
 export function wohnungById(id: string | undefined) {
   return wohnungen.find((w) => w.id === id);
@@ -190,12 +185,12 @@ export function note(n: number) {
   return n.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }
 
-// Stärken aus Booking.com für die Startseite – Werte bei Bedarf hier aktualisieren
+// Stärken (Noten von Booking.com) für die Startseite – Werte bei Bedarf hier aktualisieren
 export const highlights = [
   { wert: '9,3', titel: 'Lage', text: 'So bewerten Gäste die ruhige Lage am Stadtrand.' },
   { wert: '9,4', titel: 'Gastgeberin', text: 'Gäste loben die herzliche Betreuung.' },
   { wert: 'WLAN', titel: 'Ideal zum Arbeiten', text: 'Kostenloses WLAN und ein ruhiger Platz – gut für Geschäftsreisen.' },
-  { wert: 'Level 2', titel: 'Nachhaltiger reisen', text: 'Ausgezeichnet im Programm von Booking.com.' },
+  { wert: 'Gratis', titel: 'Parken am Haus', text: 'Ihr Auto steht kostenlos direkt vor der Tür.' },
 ];
 
 // Bezeichnungen der Preisstufen (Preise pro Nacht)
@@ -295,6 +290,8 @@ export function uebernehmeInhalt(i: any) {
   if (lb.length) startseite.lageBilder = lb;
   const lp = liste(st.lage_punkte, (x) => (txt(x.wert, '') && txt(x.text, '') ? { wert: String(x.wert).trim(), text: String(x.text).trim() } : null), startseite.lagePunkte);
   if (lp.length) startseite.lagePunkte = lp;
+
+  uebernehmeUmgebung(i.umgebung);
 
   const hl = liste(i.highlights, (x) => (txt(x.titel, '') ? { wert: txt(x.wert, ''), titel: String(x.titel).trim(), text: txt(x.text, '') } : null), highlights);
   highlights.splice(0, highlights.length, ...hl);

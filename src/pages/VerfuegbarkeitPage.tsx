@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import Kalender from '../components/Kalender';
 import KontaktWege from '../components/KontaktWege';
 import { useBelegung, statusFuer } from '../data/belegung';
-import { wohnungen, euro, ENDREINIGUNG, MINDESTAUFENTHALT, PREISSTUFEN, preisstufeName, DIREKT_VORTEIL, DIREKT_HINWEIS } from '../data/wohnungen';
+import { wohnungen, euro, ENDREINIGUNG, MINDESTAUFENTHALT, BABYBETT_PRO_AUFENTHALT, KAMINHOLZ_PRO_KORB, PREISSTUFEN, preisstufeName, DIREKT_VORTEIL, DIREKT_HINWEIS } from '../data/wohnungen';
 
 export default function VerfuegbarkeitPage() {
   const zustand = useBelegung();
@@ -72,7 +72,7 @@ export default function VerfuegbarkeitPage() {
       <ul className="mt-6 klein text-schilf space-y-1 max-w-3xl">
         <li>Bettwäsche und Handtücher sind im Preis enthalten.</li>
         <li>Mindestaufenthalt {MINDESTAUFENTHALT} Nächte.</li>
-        <li>Babybett: 10 € für den ganzen Aufenthalt. Kaminholz (Simply Good): 10 € pro Korb. Aufbettung auf Anfrage.</li>
+        <li>Babybett: {euro(BABYBETT_PRO_AUFENTHALT)} für den ganzen Aufenthalt. Kaminholz (Simply Good): {euro(KAMINHOLZ_PRO_KORB)} pro Korb. Aufbettung auf Anfrage.</li>
         <li>Die Buchung ist erst nach schriftlicher Bestätigung verbindlich.</li>
       </ul>
 

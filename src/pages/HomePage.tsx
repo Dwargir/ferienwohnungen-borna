@@ -36,8 +36,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Stärken laut Booking.com */}
-      <section className="max-w-6xl mx-auto px-5 sm:px-8 mt-12 sm:mt-16" aria-label="Was Gäste auf Booking.com sagen">
+      {/* Stärken der Wohnungen */}
+      <section className="max-w-6xl mx-auto px-5 sm:px-8 mt-12 sm:mt-16" aria-label="Was Gäste schätzen">
         <ul className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-8 border-y border-linie py-8">
           {highlights.map((h) => (
             <li key={h.titel}>
@@ -47,7 +47,7 @@ export default function HomePage() {
             </li>
           ))}
         </ul>
-        <p className="klein mt-3 text-schilf">Bewertungen und Auszeichnungen von Booking.com</p>
+        <p className="klein mt-3 text-schilf">Noten für Lage und Gastgeberin: Gästebewertungen auf Booking.com</p>
       </section>
 
       {/* 2. Die Wohnungen */}
@@ -113,6 +113,7 @@ export default function HomePage() {
                 </div>
               ))}
             </dl>
+            <Link to="/umgebung" className="knopf knopf-hell mt-8">Karte der Umgebung</Link>
           </div>
         </div>
       </section>

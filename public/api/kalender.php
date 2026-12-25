@@ -1,7 +1,7 @@
 <?php
 /*
  * Kalender-Export für Booking.com (iCal).
- * Adresse je Wohnung: /api/kalender.php?wohnung=simply-good
+ * Adresse je Wohnung: /api/kalender/simply-good.ics (oder /api/kalender.php?wohnung=simply-good)
  * Enthält die im Admin gesperrten Nächte (z. B. Direktbuchungen, Eigennutzung).
  * Buchungen, die von Booking.com selbst kommen, werden NICHT zurückgeschickt – sonst entstünde eine Schleife.
  */
@@ -35,6 +35,10 @@ foreach ($tage as $d) {
     $zeitraeume[] = [$d, date('Y-m-d', strtotime($d . ' +1 day'))];
   }
 }
+
+// Ein Kalender ganz ohne Eintrag ist laut iCal-Standard ungültig und könnte beim Import abgelehnt werden.
+// Deshalb steht dann ein längst vergangener Tag darin.
+if (!$zeitraeume) $zeitraeume[] = ['2020-01-01', '2020-01-02'];
 
 $host = preg_replace('/[^a-z0-9.-]/i', '', (string) ($_SERVER['HTTP_HOST'] ?? 'ferienwohnungen-borna'));
 $jetzt = gmdate('Ymd\THis\Z');

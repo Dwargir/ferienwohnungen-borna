@@ -56,10 +56,11 @@ export default function DatenschutzPage() {
       </section>
 
       <section>
-        <h2>Google Maps</h2>
+        <h2>Karten</h2>
         <p>
-          Auf der Kontaktseite gibt es einen Link zu Google Maps. Erst wenn Sie ihn anklicken, wird Google Maps geöffnet
-          und es gelten die Datenschutzbestimmungen von Google.
+          Die Karte auf der Seite „Umgebung“ liegt auf unserem eigenen Server. Beim Ansehen werden keine Daten an
+          Kartendienste übertragen. Zusätzlich gibt es Links zu Google Maps. Erst wenn Sie einen davon anklicken, wird
+          Google Maps geöffnet und es gelten die Datenschutzbestimmungen von Google.
         </p>
       </section>
 
@@ -76,7 +77,7 @@ export default function DatenschutzPage() {
         </p>
       </section>
 
-      <p className="klein text-schilf">Stand: November 2026</p>
+      <p className="klein text-schilf">Stand: Dezember 2026</p>
     </RechtsSeite>
   );
 }

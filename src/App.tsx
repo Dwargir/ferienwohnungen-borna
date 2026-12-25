@@ -6,6 +6,7 @@ import Seo from './components/Seo';
 import HomePage from './pages/HomePage';
 import WohnungPage from './pages/WohnungPage';
 import VerfuegbarkeitPage from './pages/VerfuegbarkeitPage';
+import UmgebungPage from './pages/UmgebungPage';
 import KontaktPage from './pages/KontaktPage';
 import ImpressumPage from './pages/ImpressumPage';
 import DatenschutzPage from './pages/DatenschutzPage';
@@ -38,6 +39,7 @@ export function Seiten() {
           <Route path="/simply-good" element={<WohnungPage id="simply-good" />} />
           <Route path="/simply-nice" element={<WohnungPage id="simply-nice" />} />
           <Route path="/verfuegbarkeit" element={<VerfuegbarkeitPage />} />
+          <Route path="/umgebung" element={<UmgebungPage />} />
           <Route path="/kontakt" element={<KontaktPage />} />
           <Route path="/impressum" element={<ImpressumPage />} />
           <Route path="/datenschutz" element={<DatenschutzPage />} />

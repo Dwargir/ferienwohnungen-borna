@@ -47,9 +47,16 @@ if ($daten === null) {
     $daten = @file_get_contents($url, false, $ctx);
     if (isset($http_response_header[0]) && preg_match('/\s(\d{3})\s/', $http_response_header[0], $m)) $status = (int) $m[1];
   }
+  // Booking.com kurz nicht erreichbar? Dann den letzten Stand nehmen (höchstens 6 Stunden alt).
+  if ((!is_string($daten) || $daten === '' || $status !== 200) && is_file($cache) && filemtime($cache) > time() - 6 * 3600) {
+    $daten = (string) file_get_contents($cache);
+    $status = 200;
+    $ausCache = true;
+  }
   if (!is_string($daten) || $daten === '') antwort(502, ['error' => 'Booking.com nicht erreichbar']);
   if ($status !== 200) antwort(502, ['error' => 'Booking.com hat die Anfrage abgelehnt', 'status' => $status, 'antwort' => substr($daten, 0, 300)]);
-  @file_put_contents($cache, $daten, LOCK_EX);
+  if (stripos($daten, 'BEGIN:VCALENDAR') === false) antwort(502, ['error' => 'Booking.com hat keinen Kalender geliefert']);
+  if (empty($ausCache)) @file_put_contents($cache, $daten, LOCK_EX);
 }
 
 if (!empty($_GET['pruefen'])) {

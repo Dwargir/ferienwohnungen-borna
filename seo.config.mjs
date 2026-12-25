@@ -26,6 +26,12 @@ export const SEITEN = {
       'Simply Nice: 50 m² Ferienwohnung im Dachgeschoss in Borna mit zwei getrennten Schlafzimmern, Bad mit Wanne und Küche. Für bis zu 3 Personen.',
     bild: 'nice-01-schlafzimmer-mit-sitzecke.jpg',
   },
+  '/umgebung': {
+    titel: 'Umgebung und Karte – Ferienwohnungen Borna',
+    beschreibung:
+      'Karte rund um die Ferienwohnungen in Borna: Supermarkt, Cafés, Bahnhof, Badeseen und Ausflugsziele im Leipziger Neuseenland, jeweils mit Entfernung.',
+    bild: 'haus-luftbild.jpg',
+  },
   '/verfuegbarkeit': {
     titel: 'Belegung und Preise – Ferienwohnungen Borna',
     beschreibung:

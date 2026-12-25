@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Brief, Sprechblase } from '../components/Icons';
 import { KONTAKT, wohnungen, euro, DIREKT_VORTEIL, MINDESTAUFENTHALT, KAMINHOLZ_PRO_KORB, BABYBETT_PRO_AUFENTHALT } from '../data/wohnungen';
 import DatumsAuswahl, { datumLang } from '../components/DatumsAuswahl';
@@ -319,6 +319,8 @@ export default function KontaktPage() {
           <div>
             <div className="font-semibold">Adresse</div>
             <p>{KONTAKT.strasse}<br />{KONTAKT.ort}</p>
+            <Link className="verweis" to="/umgebung">Karte und Umgebung</Link>
+            <br />
             <a className="verweis" href={KONTAKT.karte} target="_blank" rel="noopener noreferrer">In Google Maps öffnen</a>
           </div>
         </aside>

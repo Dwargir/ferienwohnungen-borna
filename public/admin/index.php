@@ -683,7 +683,7 @@ $e = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
               $('strong', { text: `${MON[m]} ${j}` }),
               $('button', { type: 'button', class: 'hell klein', text: '›', 'aria-label': 'Nächster Monat', onclick: () => { m++; if (m > 11) { m = 0; j++; } zeichnen(); } })),
             raster,
-            $('p', { class: 'hinweis', text: liste.length ? `Gesperrt (ab heute): ${liste.map((d) => d.split('-').reverse().join('.')).join(', ')}` : 'Keine Nächte gesperrt. Tippen Sie auf einen Tag, um die Nacht zu sperren.' }),
+            $('p', { class: 'hinweis', text: liste.length ? `${f.wort || 'Gesperrt'} (ab heute): ${liste.map((d) => d.split('-').reverse().join('.')).join(', ')}` : f.wort ? 'Noch nichts ausgewählt. Tippen Sie auf einen Tag, um ihn auszuwählen.' : 'Keine Nächte gesperrt. Tippen Sie auf einen Tag, um die Nacht zu sperren.' }),
             f.export_link && ziel._id ? exportLink(ziel._id) : null);
         };
         zeichnen();
@@ -695,7 +695,7 @@ $e = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
 
   // Link, den Booking.com unter „Kalender importieren“ bekommt
   function exportLink(id) {
-    const adresse = new URL(`../api/kalender.php?wohnung=${encodeURIComponent(id)}`, location.href).href;
+    const adresse = new URL(`../api/kalender/${encodeURIComponent(id)}.ics`, location.href).href;
     const feldLink = $('input', { type: 'text', readonly: true, 'aria-label': 'Link für Booking.com' });
     feldLink.value = adresse;
     const knopf = $('button', { type: 'button', class: 'hell klein', text: 'Link kopieren', onclick: async () => {

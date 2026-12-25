@@ -260,7 +260,7 @@
         {
           "id": "highlights",
           "typ": "liste",
-          "label": "Stärken unter dem Foto (Booking.com)",
+          "label": "Stärken unter dem Foto",
           "spalten": [
             {
               "id": "wert",
@@ -276,6 +276,92 @@
             }
           ],
           "max": 6
+        }
+      ]
+    },
+    {
+      "titel": "Umgebung",
+      "felder": [
+        {
+          "id": "umgebung",
+          "typ": "gruppe",
+          "label": "Karte und Orte (Koordinaten: in Google Maps mit der rechten Maustaste auf den Ort klicken und die erste Zeile kopieren)",
+          "felder": [
+            {
+              "id": "titel",
+              "typ": "text",
+              "label": "Überschrift",
+              "max": 80
+            },
+            {
+              "id": "einleitung",
+              "typ": "textarea",
+              "label": "Text darunter",
+              "max": 400
+            },
+            {
+              "id": "haus_lage",
+              "typ": "text",
+              "label": "Koordinaten des Hauses",
+              "max": 40
+            },
+            {
+              "id": "nah",
+              "typ": "liste",
+              "label": "In Borna",
+              "spalten": [
+                {
+                  "id": "name",
+                  "label": "Name"
+                },
+                {
+                  "id": "art",
+                  "label": "Gruppe (z. B. Einkaufen)"
+                },
+                {
+                  "id": "text",
+                  "label": "Kurze Beschreibung"
+                },
+                {
+                  "id": "weg",
+                  "label": "Entfernung (z. B. 600 m · 8 Min. zu Fuß)"
+                },
+                {
+                  "id": "lage",
+                  "label": "Koordinaten (z. B. 51.13361, 12.49971)"
+                }
+              ],
+              "max": 25
+            },
+            {
+              "id": "ausfluege",
+              "typ": "liste",
+              "label": "Ausflüge",
+              "spalten": [
+                {
+                  "id": "name",
+                  "label": "Name"
+                },
+                {
+                  "id": "art",
+                  "label": "Gruppe (z. B. Einkaufen)"
+                },
+                {
+                  "id": "text",
+                  "label": "Kurze Beschreibung"
+                },
+                {
+                  "id": "weg",
+                  "label": "Entfernung (z. B. 600 m · 8 Min. zu Fuß)"
+                },
+                {
+                  "id": "lage",
+                  "label": "Koordinaten (z. B. 51.13361, 12.49971)"
+                }
+              ],
+              "max": 25
+            }
+          ]
         }
       ]
     },
@@ -319,7 +405,8 @@
             {
               "id": "weihnachts_naechte",
               "typ": "kalender",
-              "label": "Nächte mit Weihnachtspreis (auch Silvester oder andere Feiertage möglich)"
+              "label": "Nächte mit Weihnachtspreis (auch Silvester oder andere Feiertage möglich)",
+              "wort": "Ausgewählt"
             },
             {
               "id": "direkt_vorteil",

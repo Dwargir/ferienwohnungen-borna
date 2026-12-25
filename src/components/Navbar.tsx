@@ -5,8 +5,9 @@ import { KONTAKT } from '../data/wohnungen';
 
 const links = [
   { to: '/', label: 'Startseite', kurz: 'Start' },
-  { to: '/simply-good', label: 'Simply Good', kurz: 'Simply Good' },
-  { to: '/simply-nice', label: 'Simply Nice', kurz: 'Simply Nice' },
+  { to: '/simply-good', label: 'Simply Good', kurz: 'Good' },
+  { to: '/simply-nice', label: 'Simply Nice', kurz: 'Nice' },
+  { to: '/umgebung', label: 'Umgebung', kurz: 'Umgebung' },
   { to: '/verfuegbarkeit', label: 'Belegung & Preise', kurz: 'Belegung' },
   { to: '/kontakt', label: 'Anfragen', kurz: 'Anfragen' },
 ];
@@ -22,12 +23,12 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 bg-kalk/95 backdrop-blur border-b border-linie">
-      <div className="max-w-6xl mx-auto px-5 sm:px-8 h-14 md:h-16 flex items-center justify-between gap-6">
+      <div className="max-w-6xl mx-auto px-5 sm:px-8 h-14 lg:h-16 flex items-center justify-between gap-6">
         <Link to="/" className="no-underline font-semibold text-lg leading-tight">
           Ferienwohnungen Borna
         </Link>
 
-        <nav className="hidden md:flex items-center gap-7 klein" aria-label="Hauptmenü">
+        <nav className="hidden lg:flex items-center gap-7 klein" aria-label="Hauptmenü">
           {links.map((l) => (
             <Link key={l.to} to={l.to} aria-current={pathname === l.to ? 'page' : undefined} className={linkStil(pathname === l.to)}>
               {l.label}
@@ -42,7 +43,7 @@ export default function Navbar() {
         <button
           type="button"
           onClick={() => setKontaktOffen(!kontaktOffen)}
-          className="md:hidden w-10 h-10 -mr-1 rounded-full bg-see text-white flex items-center justify-center"
+          className="lg:hidden w-10 h-10 -mr-1 rounded-full bg-see text-white flex items-center justify-center"
           aria-expanded={kontaktOffen}
           aria-label={kontaktOffen ? 'Kontakt schließen' : 'Anrufen oder schreiben'}
         >
@@ -52,7 +53,7 @@ export default function Navbar() {
 
       {/* Handy: Kontakt-Klappe mit großer Nummer, falls Anrufen nicht direkt klappt */}
       {kontaktOffen && (
-        <div className="md:hidden px-5 pb-4 font-sans">
+        <div className="lg:hidden px-5 pb-4 font-sans">
           <div className="bg-white border border-linie rounded-md p-4">
             <div className="text-sm text-schilf">Telefon und WhatsApp</div>
             <div className="text-2xl font-semibold tabular-nums select-all">{KONTAKT.telefon}</div>
@@ -70,7 +71,7 @@ export default function Navbar() {
       )}
 
       {/* Handy: alle Seiten direkt sichtbar, ohne Menü */}
-      <nav className="md:hidden flex justify-between gap-3 px-5 pb-2 text-[0.8125rem] font-sans overflow-x-auto" aria-label="Hauptmenü">
+      <nav className="lg:hidden flex justify-between gap-3 px-5 pb-2 text-[0.8125rem] font-sans overflow-x-auto" aria-label="Hauptmenü">
         {links.map((l) => (
           <Link key={l.to} to={l.to} aria-current={pathname === l.to ? 'page' : undefined} className={linkStil(pathname === l.to)}>
             {l.kurz}

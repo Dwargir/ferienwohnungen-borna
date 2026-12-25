@@ -121,3 +121,54 @@
 .grundinhalt h1 { font-size: 2rem; margin: 1rem 0; }
 .grundinhalt h2 { font-size: 1.4rem; margin: 1.5rem 0 0.5rem; }
 .grundinhalt nav a, .grundinhalt a { color: var(--color-wasser); }
+
+/* Karte auf der Seite „Umgebung“ */
+.nadel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 2px solid white;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+  color: white;
+  font: 600 13px/1 var(--font-sans);
+}
+.nadel-aktiv {
+  width: 38px;
+  height: 38px;
+  font-size: 16px;
+  box-shadow: 0 0 0 4px var(--color-sonne), 0 2px 8px rgb(0 0 0 / 0.4);
+}
+.nadel-haus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  border: 2px solid white;
+  background: var(--color-sonne);
+  color: var(--color-see);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.4);
+}
+.karte.leaflet-container {
+  background: var(--color-kalk);
+  font: 0.9375rem/1.45 var(--font-sans);
+  z-index: 0; /* bleibt unter der festen Leiste */
+}
+.karte .leaflet-popup-content-wrapper {
+  border-radius: 6px;
+  color: var(--color-see);
+}
+.karte .leaflet-popup-content {
+  margin: 0.75rem 1rem;
+}
+.karte .leaflet-popup-content a {
+  color: var(--color-wasser);
+}
+.karte-weg {
+  font-weight: 600;
+  margin: 0.25rem 0;
+}

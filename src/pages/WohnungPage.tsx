@@ -107,7 +107,7 @@ export default function WohnungPage({ id: festeId }: { id?: string }) {
             </a>
           </div>
           <p className="mt-6 klein">
-            Lieber mehr Platz oder ein anderes Stockwerk?{' '}
+            Lieber ein anderes Stockwerk?{' '}
             <Link to={`/${andere.id}`} className="verweis">{andere.name}</Link> liegt im {andere.etage}.
           </p>
         </aside>
